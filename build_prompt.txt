@@ -1,0 +1,34 @@
+You are an expert Python developer. Create a Windows-friendly desktop tool that translates dropped Office documents and text files. Follow these requirements exactly:
+
+Functional goals
+- Use `tkinter` with `tkinterdnd2` to build a single-window app titled "Office Doc Translator".
+- Provide a combobox listing languages: Japanese (ja), English (en), Korean (ko), German (de), French (fr), Chinese (Simplified) (zh-CN), Chinese (Traditional) (zh-TW). Default to Japanese. Echo selection changes into a log area.
+- Add a bordered drop zone labeled "Drop Word / Excel / PowerPoint / PDF / TXT files here" that accepts drag-and-drop of multiple files.
+- Show a read-only text widget labeled "Activity log" that streams progress, warnings, and completion notes.
+
+Processing requirements
+- Create a reusable `TranslationService` class that wraps `deep_translator.GoogleTranslator`, caches translations by trimmed text, and splits large passages into ~4500 character chunks before issuing requests.
+- Support files with extensions `.docx`, `.xlsx`, `.xlsm`, `.pptx`, `.pdf`, and `.txt`:
+  * Word: translate paragraphs and table cells in place while preserving leading/trailing whitespace.
+  * Excel: translate only string cells, skip formulas (cells beginning with `=`), keep whitespace padding.
+  * PowerPoint: translate text frames paragraph-by-paragraph.
+  * PDF: extract text via `pypdf`, translate page content, and emit a UTF-8 `.txt` file with `--- Page N ---` separators.
+  * TXT: attempt to read using `utf-8`, `utf-8-sig`, `cp932`, `shift_jis` (in that order), fall back to ignoring errors, then write output as UTF-8.
+- Append `_translated` to the stem of each output file and save alongside the source.
+- Run translations in a background thread so the UI stays responsive; show a message box if a job is already running.
+
+Project layout
+- Place runnable entry point in `app.py`.
+- Put reusable helpers in a `src/` package: `src/translation_service.py` and `src/document_processors.py`.
+- Add a `requirements.txt` listing: deep-translator, python-docx, openpyxl, python-pptx, pypdf, tkinterdnd2 with sensible version minimums.
+- Provide a `Readme.md` with setup instructions (`python -m venv`, install requirements, run `python app.py`), feature list, usage notes, and mention that TXT decoding has Shift-JIS fallback. Embed `assets/ui-preview.png` as a screenshot.
+
+Implementation notes
+- Guard against empty or whitespace-only strings so formatting is preserved.
+- Use `Queue` to shuttle log messages from worker threads back to the UI; drain periodically via `after`.
+- Default to ASCII characters in source files unless UTF-8 text is required for functionality.
+- Ensure modules compile cleanly by running `python -m compileall app.py src`.
+
+Deliverables
+- Complete project files ready to run locally on Windows.
+- No placeholder text; provide production-ready code and documentation matching these requirements precisely.
